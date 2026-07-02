@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic LMS Portal Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #647184;
+      --line: #dbe1e8;
+      --brand: #2457a6;
+      --brand-2: #1c7a70;
+      --warn: #b36200;
+      --danger: #b42318;
+      --soft: #eaf1fb;
+      --soft-2: #e8f5f2;
+      --shadow: 0 12px 30px rgba(23, 32, 42, .08);
+      --radius: 8px;
+    }
+    [data-theme="dark"] {
+      --bg: #11161d;
+      --panel: #18202a;
+      --ink: #eef2f6;
+      --muted: #aab6c4;
+      --line: #2c3745;
+      --brand: #76a8ff;
+      --brand-2: #68c7b8;
+      --warn: #ffc26d;
+      --danger: #ff8b80;
+      --soft: #1d2b3f;
+      --soft-2: #16342f;
+      --shadow: 0 12px 30px rgba(0, 0, 0, .28);
+    }
+      * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--brand); }
+    .primary { background: var(--brand); color: white; border-color: var(--brand); }
+    .ghost { background: transparent; }
+    .danger { color: var(--danger); }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 260px 1fr; }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 18px;
+      position: sticky;
+       top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+    .brand { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: var(--soft); color: var(--brand);
+      font-weight: 800;
+    }
+    .brand strong { display: block; font-size: 16px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .role-tabs { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+    .role-tabs button.active, .nav button.active {
+      background: var(--soft);
+      color: var(--brand);
+      border-color: color-mix(in srgb, var(--brand), var(--line) 55%);
+      font-weight: 700;
+    }
+    .nav { display: grid; gap: 6px; margin-top: 10px; }
+    .nav button { width: 100%; text-align: left; }
+    .sidebar-tools { display: grid; gap: 10px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .main { min-width: 0; }
+    .topbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel), transparent 3%);
+      position: sticky;
+      top: 0;
+      z-index: 4;
+    }
+    .search { position: relative; flex: 1; max-width: 560px; }
+    .search input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 12px 0 36px;
+      background: var(--panel);
+      color: var(--ink);
+    }
+    .search::before { content: "⌕"; position: absolute; left: 12px; top: 9px; color: var(--muted); }
+    .userbar { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--soft-2); color: var(--brand-2);
+      display: grid; place-items: center; font-weight: 800;
+    }
+     .content { padding: 24px; display: grid; gap: 18px; }
+    .page-head { display: flex; justify-content: space-between; gap: 16px; align-items: end; }
+    h1, h2, h3 { margin: 0; line-height: 1.2; }
+    h1 { font-size: 26px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+    p { color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+    .grid { display: grid; gap: 14px; }
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .two { grid-template-columns: 1.15fr .85fr; }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel, .item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .panel { padding: 16px; }
+    .metric { padding: 16px; }
+    .metric span { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .metric strong { display: block; font-size: 28px; margin-top: 8px; }
+    .metric small { color: var(--brand-2); font-weight: 700; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; background: var(--panel); }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: color-mix(in srgb, var(--soft), var(--panel) 35%); color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .status {
+      display: inline-flex; align-items: center; min-height: 24px;
+      padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--soft-2); color: var(--brand-2);
+    }
+    .status.warn { background: #fff3df; color: var(--warn); }
+    [data-theme="dark"] .status.warn { background: #332414; }
+    .status.danger { background: #fee4e2; color: var(--danger); }
+    [data-theme="dark"] .status.danger { background: #3a2021; }
+    .progress { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; min-width: 120px; }
+    .progress b { display: block; height: 100%; background: var(--brand-2); }
+    .split-list { display: grid; gap: 10px; margin-top: 12px; }
+    .item { padding: 12px; box-shadow: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .item p { font-size: 13px; }
+    .form { display: grid; gap: 10px; margin-top: 12px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 10px 11px;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+    .day { min-height: 62px; border: 1px solid var(--line); border-radius: 6px; padding: 7px; background: var(--panel); }
+    .day b { font-size: 12px; }
+    .day span { display: block; font-size: 11px; color: var(--brand); margin-top: 6px; }
+    .messages { display: grid; gap: 10px; margin-top: 12px; }
+    .bubble { padding: 11px 12px; border-radius: 8px; background: var(--soft); max-width: 88%; }
+    .bubble.me { justify-self: end; background: var(--soft-2); }
+    .hidden { display: none !important; }
+    .login {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(120deg, rgba(36, 87, 166, .12), transparent 38%),
+        linear-gradient(240deg, rgba(28, 122, 112, .12), transparent 42%),
+        var(--bg);
+    }
+     .login-box {
+      width: min(940px, 100%);
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .login-copy { padding: 32px; background: var(--soft); }
+    .login-form { padding: 32px; }
+    .login-copy h1 { font-size: 31px; }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px;
+      background: var(--ink); color: var(--panel);
+      border-radius: 8px; padding: 12px 14px;
+      box-shadow: var(--shadow); z-index: 10;
+      transform: translateY(20px); opacity: 0; pointer-events: none;
+      transition: .2s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .role-tabs, .nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpis, .three, .two, .fields, .login-box { grid-template-columns: 1fr; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .search { max-width: none; }
+    }
+    @media (max-width: 560px) {
+      .content, .topbar, .sidebar { padding: 14px; }
+      .role-tabs, .nav { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 22px; }
+      .page-head { display: grid; }
+    }
+     </style>
+</head>
+<body>
+  <section id="login" class="login">
+    <div class="login-box">
+      <div class="login-copy">
+        <div class="brand">
+          <div class="logo">L</div>
+          <div><strong>Academic LMS</strong><span>Portal prototype</span></div>
+        </div>
+        <h1>Role-based learning operations in one workspace</h1>
+        <p>Use the demo login to enter as a student, faculty member, or administrator. OTP, password reset, profile management, and access control are represented in the prototype workflow.</p>
+        <div class="split-list">
+          <div class="item"><strong>OTP verified</strong><span class="status">Ready</span></div>
+          <div class="item"><strong>Secure reset</strong><span class="status">Enabled</span></div>
+          <div class="item"><strong>Responsive UI</strong><span class="status">Active</span></div>
+        </div>
+      </div>
+      <div class="login-form">
+        <h2>Sign in</h2>
+        <p>Choose a role and continue with the sample account.</p>
+        <div class="form">
+          <label>Role
+            <select id="loginRole">
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </label>
+           <label>Email or ID
+            <input id="loginId" value="student@campus.edu">
+          </label>
+          <label>Password
+            <input type="password" value="password123">
+          </label>
+          <div class="toolbar">
+            <button class="primary" id="loginBtn">Login</button>
+            <button id="otpBtn">Send OTP</button>
+            <button id="resetBtn">Reset Password</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div><strong>Academic LMS</strong><span id="roleLabel">Student portal</span></div>
+      </div>
+      <div class="role-tabs">
+        <button data-role="student" class="active">Student</button>
+        <button data-role="faculty">Faculty</button>
+        <button data-role="admin">Admin</button>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-tools">
+        <button id="themeBtn">Dark mode</button>
+        <select id="language">
+          <option>English</option>
+          <option>Hindi</option>
+          <option>Nepali</option>
+          <option>Spanish</option>
+        </select>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="search"><input id="search" placeholder="Search courses, students, files, notices"></div>
+        <div class="userbar">
+          <button id="notifyBtn">Notifications</button>
+          <div class="avatar" id="avatar">ST</div>
+        </div>
+      </header>
+      <div class="content" id="content"></div>
+    </main>
+  </section>
+  <div class="toast" id="toast"></div>
+  <script>
+    const data = {
+      student: {
+        name: "Ananya Student", initials: "ST",
+        sections: ["Dashboard", "Courses", "Schedule", "Assignments", "Grades", "Attendance", "Messages", "Calendar", "Profile"],
+        kpis: [["Courses", "6", "2 in progress"], ["Attendance", "87%", "Good standing"], ["Pending", "3", "Due this week"], ["Grade Avg", "A-", "Updated today"]]
+      },
+      faculty: {
+        name: "Dr. Meera Faculty", initials: "FC",
+        sections: ["Dashboard", "Materials", "Assignments", "Attendance", "Quizzes", "Grades", "Performance", "Messages", "Profile"],
+        kpis: [["Classes", "4", "Today"], ["Submissions", "128", "42 pending"], ["Avg Score", "78%", "Last quiz"], ["At Risk", "9", "Need review"]]
+      },
+      admin: {
+        name: "Campus Administrator", initials: "AD",
+        sections: ["Dashboard", "Students", "Faculty", "Courses", "Enrollments", "Attendance", "Announcements", "Reports", "Settings"],
+        kpis: [["Students", "1,842", "48 new"], ["Faculty", "126", "8 departments"], ["Courses", "214", "Active"], ["Attendance", "84%", "Campus avg"]]
+      }
+    };
+
+    const courses = [
+      ["CS301", "Data Structures", "Dr. Meera", "74%", "Active"],
+      ["MA210", "Discrete Mathematics", "Prof. Rao", "62%", "Active"],
+      ["EN105", "Communication Skills", "Dr. Sen", "91%", "Completed"],
+      ["AI240", "Applied AI", "Dr. Iyer", "38%", "Active"]
+    ];
+    const assignments = [
+      ["Sorting Lab Report", "CS301", "Jul 06", "Submitted"],
+      ["Quiz 3 Practice", "MA210", "Jul 08", "Pending"],
+      ["Essay Draft", "EN105", "Jul 11", "Pending"],
+      ["Recommendation Notes", "AI240", "Jul 14", "Pending"]
+    ];
+    const people = [
+      ["STU-1029", "Ananya Sharma", "CSE", "87%", "Active"],
+      ["STU-1044", "Rohan Patel", "ECE", "73%", "Active"],
+      ["STU-1188", "Maya Singh", "BBA", "91%", "Active"],
+      ["STU-1202", "Kabir Das", "CSE", "58%", "Watch"]
+    ];
+
+    let role = "student";
+    let section = "Dashboard";
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      $("toast").textContent = msg;
+      $("toast").classList.add("show");
+      setTimeout(() => $("toast").classList.remove("show"), 1800);
+    };
+    function login() {
+      role = $("loginRole").value;
+      section = "Dashboard";
+      $("login").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      render();
+      toast("Logged in with OTP/email verification");
+    }
+
+    function renderNav() {
+      const nav = $("nav");
+      nav.innerHTML = "";
+      data[role].sections.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.textContent = name;
+        btn.className = name === section ? "active" : "";
+        btn.onclick = () => { section = name; render(); };
+        nav.appendChild(btn);
+      });
+      document.querySelectorAll("[data-role]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.role === role);
+        btn.onclick = () => { role = btn.dataset.role; section = "Dashboard"; render(); };
+      });
+      $("roleLabel").textContent = role[0].toUpperCase() + role.slice(1) + " portal";
+      $("avatar").textContent = data[role].initials;
+    }
+    function pageHead(title, subtitle, action = "") {
+      return `<div class="page-head"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="toolbar">${action}</div></div>`;
+    }
+
+    function kpis() {
+      return `<div class="grid kpis">${data[role].kpis.map(k => `<div class="metric panel"><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></div>`).join("")}</div>`;
+    }
+
+    function courseTable() {
+      return `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Course</th><th>Faculty</th><th>Progress</th><th>Status</th></tr></thead><tbody>${courses.map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td><div class="progress"><b style="width:${c[3]}"></b></div></td><td><span class="status">${c[4]}</span></td></tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function assignmentsTable() {
+      return `<div class="table-wrap"><table><thead><tr><th>Assignment</th><th>Course</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead><tbody>${assignments.map(a => `<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td><span class="status ${a[3] === "Pending" ? "warn" : ""}">${a[3]}</span></td><td><button onclick="toast('Assignment workflow updated')">${a[3] === "Pending" ? "Submit" : "View"}</button></td></tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function peopleTable(kind = "Students") {
+      return `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Program</th><th>Attendance</th><th>Status</th></tr></thead><tbody>${people.map(p => `<tr><td>${p[0]}</td><td>${kind === "Faculty" ? p[1].replace(/ .*/, " Faculty") : p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td><span class="status ${p[4] === "Watch" ? "danger" : ""}">${p[4]}</span></td></tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function dashboard() {
+      return `${pageHead(`${role[0].toUpperCase() + role.slice(1)} Dashboard`, `Welcome, ${data[role].name}.`)}${kpis()}
+      <div class="grid two">
+        <section class="panel"><h2>Courses and Subjects</h2>${courseTable()}</section>
+        <section class="panel"><h2>Announcements</h2><div class="split-list">
+          <div class="item"><div><strong>Semester calendar published</strong><p>Midterm dates and holidays are available.</p></div><span class="status">Notice</span></div>
+          <div class="item"><div><strong>Mobile app beta</strong><p>Responsive portal testing is open.</p></div><span class="status">Update</span></div>
+          <div class="item"><div><strong>Certificate batch ready</strong><p>Downloadable certificates are generated.</p></div><span class="status">Done</span></div>
+        </div></section>
+      </div>
+      <div class="grid three">
+        <section class="panel"><h2>AI Recommendations</h2><p>Review graph traversal, submit Quiz 3 practice, and watch the module 4 video lecture.</p><div class="toolbar"><button onclick="toast('Recommendation saved')">Save plan</button></div></section>
+        <section class="panel"><h2>Activity Logs</h2><p>Login, uploads, downloads, attendance edits, grading actions, and permission changes are recorded.</p></section>
+        <section class="panel"><h2>Certificate Generation</h2><p>Eligible learners can generate completion certificates after course and assessment requirements are met.</p><div class="toolbar"><button onclick="toast('Certificate generated')">Generate</button></div></section>
+      </div>`;
+    }
+ function calendar() {
+      const days = Array.from({ length: 28 }, (_, i) => i + 1);
+      return `${pageHead("Calendar and Reminders", "Academic deadlines, lectures, exams, and notices.")}
+      <section class="panel"><div class="toolbar"><button onclick="toast('Reminder added')">Add reminder</button><button onclick="toast('Calendar exported')">Export</button></div>
+      <div class="calendar">${days.map(d => `<div class="day"><b>${d}</b>${[4,8,12,19,24].includes(d) ? "<span>Academic event</span>" : ""}</div>`).join("")}</div></section>`;
+    }
+
+    function messages() {
+      return `${pageHead("Communication Center", "Announcements, messaging, discussion forum, email notifications, and chat support.")}
+      <div class="grid two"><section class="panel"><h2>Messages</h2><div class="messages"><div class="bubble">Can you review the assignment feedback?</div><div class="bubble me">Yes, feedback is now available.</div><div class="bubble">Thank you. I also joined the discussion forum.</div></div><div class="toolbar"><input placeholder="Write a message"><button onclick="toast('Message sent')">Send</button></div></section>
+      <section class="panel"><h2>Discussion Forum</h2><div class="split-list"><div class="item"><strong>Module 3 questions</strong><span class="status">18 replies</span></div><div class="item"><strong>Exam preparation</strong><span class="status">32 replies</span></div><div class="item"><strong>Project resources</strong><span class="status">9 files</span></div></div></section></div>`;
+    }
+
+    function formPage(title, subtitle, fields) {
+      return `${pageHead(title, subtitle, `<button class="primary" onclick="toast('${title} saved')">Save</button><button onclick="toast('Report downloaded')">Download</button>`)}
+      <section class="panel"><div class="fields">${fields.map(f => `<label>${f}<input placeholder="${f}"></label>`).join("")}</div><div class="toolbar"><button onclick="toast('Created')">Create</button><button onclick="toast('Updated')">Update</button><button class="danger" onclick="toast('Deleted')">Delete</button></div></section>`;
+    }
+    function sectionContent() {
+      if (section === "Dashboard") return dashboard();
+      if (section === "Courses") return `${pageHead("Enrolled Courses", "Study materials, video lectures, downloads, and progress tracking.", `<button onclick="toast('Resource downloaded')">Download</button>`)}<section class="panel">${courseTable()}</section>`;
+      if (section === "Schedule") return calendar();
+      if (section === "Assignments") return `${pageHead("Assignments and Assessments", "Upload, submit, auto-grade, manually evaluate, publish results, and share feedback.")}<section class="panel">${assignmentsTable()}</section>`;
+      if (section === "Grades") return `${pageHead("Grades and Results", "Published marks, feedback, and result generation.")}<section class="panel">${assignmentsTable()}</section>`;
+      if (section === "Attendance") return `${pageHead("Attendance Management", "Daily tracking, reports, and percentage calculation.")}<section class="panel">${peopleTable()}</section>`;
+      if (section === "Messages") return messages();
+      if (section === "Calendar") return calendar();
+      if (section === "Profile") return formPage("Profile Management", "Personal details, password reset, OTP/email verification, and preferences.", ["Full name", "Email", "Phone", "Department", "Language", "New password"]);
+      if (section === "Materials") return `${pageHead("Study Materials", "Upload lecture notes, PDFs, video links, and downloadable resources.", `<button class="primary" onclick="toast('File uploaded')">Upload file</button>`)}<section class="panel">${courseTable()}</section>`;
+      if (section === "Quizzes") return `${pageHead("Quizzes and Tests", "Objective auto-grading and subjective evaluation workflows.")}<section class="panel">${assignmentsTable()}</section>`;
+      if (section === "Performance") return `${pageHead("Student Performance", "Monitor student progress and identify intervention needs.")}<section class="panel">${peopleTable()}</section>`;
+      if (section === "Students") return `${pageHead("Student Accounts", "Create, update, delete, assign courses, and control access.", `<button class="primary" onclick="toast('Student account created')">New student</button>`)}<section class="panel">${peopleTable()}</section>`;
+      if (section === "Faculty") return `${pageHead("Faculty Accounts", "Create and manage faculty profiles, roles, and course allocations.", `<button class="primary" onclick="toast('Faculty account created')">New faculty</button>`)}<section class="panel">${peopleTable("Faculty")}</section>`;
+      if (section === "Enrollments") return `${pageHead("Course Enrollment", "Assign courses to students and faculty.")}<section class="panel">${courseTable()}</section>`;
+      if (section === "Announcements") return formPage("Announcements and Notices", "Publish announcements, notices, email notifications, and updates.", ["Title", "Audience", "Publish date", "Email subject"]);
+      if (section === "Reports") return `${pageHead("Reports and Analytics", "Attendance, activity, grades, course progress, and audit logs.", `<button class="primary" onclick="toast('Analytics report generated')">Generate report</button>`)}${kpis()}<section class="panel">${peopleTable()}</section>`;
+      if (section === "Settings") return formPage("Access and Permissions", "Role permissions, academic calendar, semesters, activity logs, dark mode, multilingual setup.", ["Semester", "Academic year", "Role", "Permission level", "Calendar event", "Log retention"]);
+      return dashboard();
+    }
+
+    function render() {
+      renderNav();
+      $("content").innerHTML = sectionContent();
+    }
+    $("loginBtn").onclick = login;
+    $("otpBtn").onclick = () => toast("OTP sent to registered email");
+    $("resetBtn").onclick = () => toast("Password reset link sent");
+    $("logoutBtn").onclick = () => { $("app").classList.add("hidden"); $("login").classList.remove("hidden"); };
+    $("themeBtn").onclick = () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "" : "dark";
+      document.documentElement.dataset.theme = next;
+      $("themeBtn").textContent = next ? "Light mode" : "Dark mode";
+    };
+    $("notifyBtn").onclick = () => toast("3 updates, 2 deadlines, 1 message");
+    $("language").onchange = (e) => toast(`Language set to ${e.target.value}`);
+    $("search").oninput = (e) => {
+      if (e.target.value.length > 2) toast(`Searching for "${e.target.value}"`);
+    };
+    $("loginRole").onchange = (e) => {
+      $("loginId").value = e.target.value === "admin" ? "admin@campus.edu" : e.target.value === "faculty" ? "faculty@campus.edu" : "student@campus.edu";
+    };
+  </script>
+</body>
+</html>
